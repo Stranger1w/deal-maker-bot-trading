@@ -270,7 +270,6 @@ export function ComparisonCharts() {
           </ResponsiveContainer>
         )}
       </CardContent>
-      </Card>
-    </div>
+    </Card>
   );
 }
