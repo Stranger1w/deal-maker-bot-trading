@@ -18,7 +18,7 @@ export type RetryOptions = {
   shouldRetry?: (error: unknown) => boolean;
 };
 
-function getErrorMeta(error: unknown): { name?: string; code?: string } {
+function getErrorMeta(error: unknown): { name?: string | undefined; code?: string | undefined } {
   if (typeof error !== "object" || error === null) return {};
   const rec = error as Record<string, unknown>;
   return {
