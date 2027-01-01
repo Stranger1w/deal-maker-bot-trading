@@ -1,0 +1,3 @@
+[licenses]
+# License checking disabled - use explicit allow list if needed
+# For production, consider using cargo deny check licenses separately with explicit SPDX IDs
