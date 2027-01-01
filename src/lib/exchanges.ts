@@ -1,6 +1,16 @@
 // Catálogo de exchanges soportados. Client-safe: aquí no hay claves ni firmas.
 
-export type ExchangeId = "binance" | "coinbase" | "kraken" | "bybit" | "okx" | "kucoin";
+export type ExchangeId = 
+  | "binance" 
+  | "coinbase" 
+  | "kraken" 
+  | "bybit" 
+  | "okx" 
+  | "kucoin" 
+  | "bitstamp"
+  | "alpaca"
+  | "tradier"
+  | "tradestation";
 
 export type ExchangeMeta = {
   id: ExchangeId;
@@ -68,6 +78,42 @@ export const EXCHANGES: ExchangeMeta[] = [
     markets: "Spot · Futuros",
     docs: "https://www.kucoin.com/docs/beginners/introduction",
     notes: "Claves API v2 con passphrase. Permisos: General y Trade, nunca Transfer.",
+  },
+  {
+    id: "bitstamp",
+    label: "Bitstamp",
+    needsPassphrase: false,
+    ipWhitelist: true,
+    markets: "Spot",
+    docs: "https://bitstamp.net/api/v2/",
+    notes: "Exchange UE/EE.UU. regulado (FCA, NYDFS BitLicense). Ideal para Escenario A: spot solo, cumplimiento KYC/AML, sin derivados apalancados. Retiros a cuenta bancaria SEPA/ACH.",
+  },
+  {
+    id: "alpaca",
+    label: "Alpaca",
+    needsPassphrase: false,
+    ipWhitelist: true,
+    markets: "Stocks · ETFs · Crypto",
+    docs: "https://alpaca.markets/docs/api-references/trading-api/",
+    notes: "Solo EE.UU., $0 comisiones, REST/WebSocket, ideal para ETFs/Acciones/Crypto sin margen"
+  },
+  {
+    id: "tradier",
+    label: "Tradier",
+    needsPassphrase: false,
+    ipWhitelist: true,
+    markets: "Stocks · Options · ETFs",
+    docs: "https://developer.tradier.com/documentation/",
+    notes: "EE.UU., REST/WebSocket/FIX, $0 ETFs/Stocks, integración con IBKR/CQG"
+  },
+  {
+    id: "tradestation",
+    label: "TradeStation",
+    needsPassphrase: false,
+    ipWhitelist: true,
+    markets: "Stocks · ETFs · Options · Futures",
+    docs: "https://developer.tradestation.com/",
+    notes: "EE.UU., FIX/REST/WebSocket, $0 comisiones, institucional-grade"
   },
 ];
 
