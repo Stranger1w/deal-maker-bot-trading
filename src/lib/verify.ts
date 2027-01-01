@@ -44,13 +44,13 @@
  * `true` en desarrollo, `false` en producción (para evitar overhead).
  */
 const VERIFY_ENABLED =
-  typeof process === "undefined" || process.env?.NODE_ENV !== "production";
+  typeof process === "undefined" || process.env?.["NODE_ENV"] !== "production";
 
 // ─── Excepción de contrato ─────────────────────────────────────────────────────
 
 export class ContractViolation extends Error {
   readonly contract: string;
-  readonly message: string;
+  override readonly message: string;
   readonly context: Record<string, unknown>;
 
   constructor(contract: string, message: string, context: Record<string, unknown> = {}) {

@@ -226,17 +226,12 @@ export function getClientIdentifier(request: Request): string {
   );
 
   // Intentar obtener x-forwarded-for (standard en proxies/load balancers)
-  let ip: string;
-  if (typeof request.headers.get === "function") {
-    ip = request.headers.get("x-forwarded-for") ?? "";
-  } else {
-    ip = request.headers["x-forwarded-for"] ?? "";
-  }
+  const ip = request.headers.get("x-forwarded-for") ?? "";
 
   // Si tiene x-forwarded-for, tomar la primera IP (el cliente original)
-  if (ip && ip.trim() !== "") {
+  if (ip.trim() !== "") {
     // Puede venir con múltiples IPs separadas por comas (proxy chain)
-    const firstIp = ip.split(",")[0].trim();
+    const firstIp = (ip.split(",")[0] ?? "").trim();
     ensure(
       firstIp !== "",
       "getClientIdentifier: extracted IP must not be empty",
@@ -247,9 +242,7 @@ export function getClientIdentifier(request: Request): string {
   }
 
   // Fallback: usar hostname o "unknown"
-  const fallback = request.headers.has
-    ? request.headers.get("host") ?? "unknown"
-    : (request.headers["host"] ?? "unknown");
+  const fallback = request.headers.get("host") ?? "unknown";
 
   return fallback !== "" ? fallback : "unknown";
 }
