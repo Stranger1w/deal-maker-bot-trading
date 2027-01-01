@@ -15,7 +15,7 @@ export const MAX_DESCRIPTION_LENGTH = 1_000;
 export function sanitizeString(input: string, maxLength = MAX_STRING_LENGTH): string {
   if (typeof input !== "string") return "";
 
-  let sanitized = input
+  const sanitized = input
     // Remove null bytes
     .replace(/\0/g, "")
     // Remove script tags and their content
@@ -60,7 +60,7 @@ export function sanitizeName(input: string): string {
   if (typeof input !== "string") return "";
 
   return input
-    .replace(/[<>\"'&]/g, "") // Remove dangerous chars
+    .replace(/[<>"'&]/g, "") // Remove dangerous chars
     .replace(/\s+/g, " ") // Normalize whitespace
     .slice(0, 128) // Reasonable limit for names
     .trim();
