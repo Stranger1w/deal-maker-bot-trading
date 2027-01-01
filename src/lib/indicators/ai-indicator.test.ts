@@ -177,7 +177,13 @@ describe("registro de indicadores", () => {
     const reversion = INDICADORES.filter((i) => i.tipo === "reversion").map((i) => i.id);
     const filtro = INDICADORES.filter((i) => i.tipo === "filtro").map((i) => i.id);
     // TENDENCIA: MACD, Precio de cierre, EMA Cruzamiento y los dos de copy trading.
-    expect(tendencia.sort()).toEqual(["close_price", "ema_cruzamiento", "macd", "taker_flow", "top_traders"]);
+    expect(tendencia.sort()).toEqual([
+      "close_price",
+      "ema_cruzamiento",
+      "macd",
+      "taker_flow",
+      "top_traders",
+    ]);
     // REVERSION: RSI, Estocastico, Bollinger, CCI y el precio justo.
     expect(reversion.sort()).toEqual(["bollinger", "cci", "precio_justo", "rsi", "stochastic"]);
     // FILTRO: el AI Indicator, que no genera senal propia.
