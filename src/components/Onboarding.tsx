@@ -83,7 +83,9 @@ export function Onboarding() {
   const cerrar = (done = true) => {
     try {
       if (done) localStorage.setItem(STORAGE_KEY, "done");
-    } catch {}
+    } catch {
+      /* ignorar si localStorage no está disponible */
+    }
     setVisible(false);
   };
   return (
@@ -151,7 +153,9 @@ export function OnboardingButton() {
       onClick={() => {
         try {
           localStorage.removeItem(STORAGE_KEY);
-        } catch {}
+        } catch {
+          /* ignorar si localStorage no está disponible */
+        }
         window.dispatchEvent(new Event("dealmaker:guia"));
       }}
     >

@@ -43,8 +43,7 @@
  * Si los contratos se evalúan al runtime.
  * `true` en desarrollo, `false` en producción (para evitar overhead).
  */
-const VERIFY_ENABLED =
-  typeof process === "undefined" || process.env?.["NODE_ENV"] !== "production";
+const VERIFY_ENABLED = typeof process === "undefined" || process.env?.["NODE_ENV"] !== "production";
 
 // ─── Excepción de contrato ─────────────────────────────────────────────────────
 
@@ -126,18 +125,10 @@ export function assume(assumption: string): void {
  * @requires min <= max
  * @ensures min <= value && value <= max
  */
-export function requireInRange(
-  value: number,
-  min: number,
-  max: number,
-  contract: string,
-): void {
-  require(
-    Number.isFinite(value) && value >= min && value <= max,
-    contract,
-    `value ${value} fuera de rango [${min}, ${max}]`,
-    { value, min, max },
-  );
+export function requireInRange(value: number, min: number, max: number, contract: string): void {
+  require(Number.isFinite(value) &&
+    value >= min &&
+    value <= max, contract, `value ${value} fuera de rango [${min}, ${max}]`, { value, min, max });
 }
 
 /**
@@ -145,17 +136,12 @@ export function requireInRange(
  *
  * @ensures series.length >= n
  */
-export function requireMinLength(
-  series: readonly unknown[],
-  n: number,
-  contract: string,
-): void {
-  require(
-    series.length >= n,
-    contract,
-    `serie tiene ${series.length} elementos, se necesitan al menos ${n}`,
-    { length: series.length, required: n },
-  );
+export function requireMinLength(series: readonly unknown[], n: number, contract: string): void {
+  require(series.length >=
+    n, contract, `serie tiene ${series.length} elementos, se necesitan al menos ${n}`, {
+    length: series.length,
+    required: n,
+  });
 }
 
 /**
@@ -163,17 +149,13 @@ export function requireMinLength(
  *
  * @ensures forall i in [0, series.length): Number.isFinite(series[i])
  */
-export function requireAllFinite(
-  series: readonly number[],
-  contract: string,
-): void {
+export function requireAllFinite(series: readonly number[], contract: string): void {
   for (let i = 0; i < series.length; i++) {
     if (!Number.isFinite(series[i]!)) {
-      throw new ContractViolation(
-        contract,
-        `valor no finito en índice ${i}: ${series[i]}`,
-        { index: i, value: series[i] },
-      );
+      throw new ContractViolation(contract, `valor no finito en índice ${i}: ${series[i]}`, {
+        index: i,
+        value: series[i],
+      });
     }
   }
 }

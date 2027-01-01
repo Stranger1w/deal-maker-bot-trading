@@ -47,10 +47,7 @@ export function generateSriHashes(content: string | Buffer): {
  * @param expectedHash - Expected SRI hash (e.g., "sha384-<base64>")
  * @returns true if hash matches
  */
-export function verifySriHash(
-  content: string | Buffer,
-  expectedHash: string,
-): boolean {
+export function verifySriHash(content: string | Buffer, expectedHash: string): boolean {
   const [algorithm, expectedBase64] = expectedHash.split("-");
   if (!algorithm || !expectedBase64) {
     return false;
@@ -79,9 +76,7 @@ export const KNOWN_CDN_SRI: Record<string, string> = {
  * Build-time script to fetch and compute SRI hashes for CDN resources.
  * Run with: `npx tsx scripts/compute-sri.ts`
  */
-export async function fetchAndComputeSri(
-  urls: string[],
-): Promise<Record<string, string>> {
+export async function fetchAndComputeSri(urls: string[]): Promise<Record<string, string>> {
   const results: Record<string, string> = {};
 
   for (const url of urls) {

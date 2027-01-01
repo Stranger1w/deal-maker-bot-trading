@@ -1,10 +1,13 @@
 import { require, ensure, ContractViolation, assume } from "./verify";
 
 // In-memory store for rate limiting (for demo; production should use Redis)
-const rateLimitStore = new Map<string, {
-  count: number;
-  windowStart: number;
-}>();
+const rateLimitStore = new Map<
+  string,
+  {
+    count: number;
+    windowStart: number;
+  }
+>();
 
 // Debug log
 console.log("[RateLimit] Module initialized, store size:", rateLimitStore.size);
@@ -47,19 +50,18 @@ export const RATE_LIMITS = {
  * }
  * ```
  */
-export function checkRateLimit(
-  clientId: string,
-  rateLimit: { limit: number; window: number }
-) {
-  console.log(`[RateLimit] checkRateLimit called with clientId="${clientId}", limit=${rateLimit.limit}, window=${rateLimit.window}`);
-  
-  // Precondición: clientId debe ser string no vacío
-  require(
-    typeof clientId === "string" && clientId.length > 0,
-    "checkRateLimit: clientId must be a non-empty string",
-    `clientId inválido: "${clientId}" (debe ser string no vacío)`,
-    { clientId, clientIdLength: clientId.length }
+export function checkRateLimit(clientId: string, rateLimit: { limit: number; window: number }) {
+  console.log(
+    `[RateLimit] checkRateLimit called with clientId="${clientId}", limit=${rateLimit.limit}, window=${rateLimit.window}`,
   );
+
+  // Precondición: clientId debe ser string no vacío
+  require(typeof clientId === "string" &&
+    clientId.length >
+      0, "checkRateLimit: clientId must be a non-empty string", `clientId inválido: "${clientId}" (debe ser string no vacío)`, {
+    clientId,
+    clientIdLength: clientId.length,
+  });
 
   // Precondición: rateLimit debe tener estructura válida
   ensure(
@@ -71,7 +73,7 @@ export function checkRateLimit(
       typeof rateLimit.window === "number",
     "checkRateLimit: rateLimit must have limit and window properties",
     `rateLimit estructura inválida: ${JSON.stringify(rateLimit)}`,
-    { rateLimitStructure: JSON.stringify(rateLimit) }
+    { rateLimitStructure: JSON.stringify(rateLimit) },
   );
 
   // Verificar que los valores son positivos
@@ -79,14 +81,14 @@ export function checkRateLimit(
     rateLimit.limit > 0,
     "checkRateLimit: rateLimit.limit must be positive",
     `limit debe ser > 0, got: ${rateLimit.limit}`,
-    { limit: rateLimit.limit }
+    { limit: rateLimit.limit },
   );
 
   ensure(
     rateLimit.window > 0,
     "checkRateLimit: rateLimit.window must be positive",
     `window debe ser > 0, got: ${rateLimit.window}`,
-    { window: rateLimit.window }
+    { window: rateLimit.window },
   );
 
   // Assumption: el reloj del sistema es preciso
@@ -95,7 +97,7 @@ export function checkRateLimit(
   // podría comportarse de manera inesperada.
   assume(
     "Asumimos que Date.now() devuelve un timestamp preciso. " +
-    "Si el reloj del sistema está desincronizado, la lógica de ventana podría fallar."
+      "Si el reloj del sistema está desincronizado, la lógica de ventana podría fallar.",
   );
 
   // Lógica interna: contador en memoria (para demo; en producción usar Redis o similar)
@@ -118,14 +120,18 @@ export function checkRateLimit(
   // Debug: check values before calculation
   const limit = rateLimit.limit;
   const count = entry.count;
-  console.log(`[RateLimit Debug] key=${key}, limit=${limit}, count=${count}, limit-count=${limit - count}`);
+  console.log(
+    `[RateLimit Debug] key=${key}, limit=${limit}, count=${count}, limit-count=${limit - count}`,
+  );
 
   // Verificar si está dentro del límite
   const allowed = entry.count <= rateLimit.limit;
   const remaining = Math.max(0, rateLimit.limit - entry.count);
   const reset = entry.windowStart + windowMs;
 
-  console.log(`[RateLimit] ${key}: count=${entry.count}, allowed=${allowed}, remaining=${remaining}, reset=${reset}, windowStart=${entry.windowStart}`);
+  console.log(
+    `[RateLimit] ${key}: count=${entry.count}, allowed=${allowed}, remaining=${remaining}, reset=${reset}, windowStart=${entry.windowStart}`,
+  );
 
   // Limpiar entries viejos (garbage collection simple)
   if (now - entry.windowStart >= windowMs * 2) {
@@ -154,28 +160,28 @@ export function checkRateLimit(
  */
 export function createRateLimitHeaders(
   result: { allowed: boolean; remaining: number; reset: number },
-  rateLimit: { limit: number; window: number }
+  rateLimit: { limit: number; window: number },
 ): Record<string, string> {
-  console.log(`[RateLimit] createRateLimitHeaders called with result=${JSON.stringify(result)}, rateLimit=${JSON.stringify(rateLimit)}`);
-  
-  // Precondición: result debe tener las propiedades esperadas
-  require(
-    result != null &&
-      typeof result === "object" &&
-      "allowed" in result &&
-      "remaining" in result &&
-      "reset" in result,
-    "createRateLimitHeaders: result must have allowed, remaining, reset properties",
-    `result estructura inválida: ${JSON.stringify(result)}`,
-    { resultStructure: JSON.stringify(result) }
+  console.log(
+    `[RateLimit] createRateLimitHeaders called with result=${JSON.stringify(result)}, rateLimit=${JSON.stringify(rateLimit)}`,
   );
+
+  // Precondición: result debe tener las propiedades esperadas
+  require(result != null &&
+    typeof result === "object" &&
+    "allowed" in result &&
+    "remaining" in result &&
+    "reset" in
+      result, "createRateLimitHeaders: result must have allowed, remaining, reset properties", `result estructura inválida: ${JSON.stringify(result)}`, {
+    resultStructure: JSON.stringify(result),
+  });
 
   // Precondición: rateLimit debe tener limit
   ensure(
     rateLimit.limit > 0,
     "createRateLimitHeaders: rateLimit.limit must be positive",
     `limit debe ser > 0`,
-    { limit: rateLimit.limit }
+    { limit: rateLimit.limit },
   );
 
   const headers: Record<string, string> = {
@@ -191,7 +197,7 @@ export function createRateLimitHeaders(
       headers["X-RateLimit-Reset"] != null,
     "createRateLimitHeaders: must produce all three rate limit headers",
     "Faltan headers de límite de tasa",
-    { headersKeys: Object.keys(headers) }
+    { headersKeys: Object.keys(headers) },
   );
 
   return headers;
@@ -215,15 +221,16 @@ export function createRateLimitHeaders(
  * ```
  */
 export function getClientIdentifier(request: Request): string {
-  console.log(`[RateLimit] getClientIdentifier called with request.headers=${JSON.stringify(Object.fromEntries(request.headers.entries()))}`);
-  
-  // Precondición: request debe tener headers
-  require(
-    request != null && request.headers != null,
-    "getClientIdentifier: request with headers required",
-    "El objeto request no puede ser nulo y debe tener headers",
-    { requestHasHeaders: request != null && request.headers != null }
+  console.log(
+    `[RateLimit] getClientIdentifier called with request.headers=${JSON.stringify(Object.fromEntries(request.headers.entries()))}`,
   );
+
+  // Precondición: request debe tener headers
+  require(request != null &&
+    request.headers !=
+      null, "getClientIdentifier: request with headers required", "El objeto request no puede ser nulo y debe tener headers", {
+    requestHasHeaders: request != null && request.headers != null,
+  });
 
   // Intentar obtener x-forwarded-for (standard en proxies/load balancers)
   const ip = request.headers.get("x-forwarded-for") ?? "";
@@ -236,7 +243,7 @@ export function getClientIdentifier(request: Request): string {
       firstIp !== "",
       "getClientIdentifier: extracted IP must not be empty",
       "No se pudo extraer una IP válida de x-forwarded-for",
-      { originalIp: ip, extractedIp: firstIp }
+      { originalIp: ip, extractedIp: firstIp },
     );
     return firstIp;
   }
